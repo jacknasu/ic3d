@@ -1,0 +1,35 @@
+var KEYS = ['time','type','name','mobile','address','design','text','colours','quantity','payment','notes','items','total','id','status'];
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var o = JSON.parse(e.postData.contents);
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    sheet.getRange(1, 1, 1, KEYS.length).setValues([KEYS]);
+    sheet.appendRow(KEYS.map(function (k) {
+      var v = String(o[k] === undefined ? '' : o[k]).slice(0, 2000);
+      return /^[=+\-@]/.test(v) ? "'" + v : v;
+    }));
+    var list = SpreadsheetApp.newDataValidation().requireValueInList(['New','Designing','Printing','Ready','Delivered','Cancelled'], true).build();
+    sheet.getRange(sheet.getLastRow(), KEYS.length).setDataValidation(list);
+  } finally { lock.releaseLock(); }
+  return ContentService.createTextOutput('ok');
+}
+
+// The website asks here for the status of one order. It returns only the status.
+function doGet(e) {
+  var id = String((e && e.parameter && e.parameter.id) || '');
+  var out = {found: false};
+  if (/^IC-[A-Z2-9]{8}$/.test(id)) {
+    var rows = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0].getDataRange().getValues();
+    for (var i = rows.length - 1; i > 0; i--) {
+      if (rows[i][KEYS.indexOf('id')] === id) { out = {found: true, status: rows[i][KEYS.indexOf('status')]}; break; }
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function testOrder() {
+  doPost({postData: {contents: JSON.stringify({time: new Date(), type: 'test', name: 'Test order', id: 'IC-TESTTEST', status: 'New'})}});
+}
