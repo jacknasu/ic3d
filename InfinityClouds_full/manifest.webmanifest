@@ -1,0 +1,37 @@
+{
+ "name": "InfinityClouds 3D Printing Studio",
+ "short_name": "InfinityClouds",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f2f3f4",
+ "theme_color": "#f2f3f4",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Open Studio",
+   "url": "./index.html#studio"
+  },
+  {
+   "name": "NetKeep",
+   "url": "./index.html#netkeep"
+  }
+ ]
+}
